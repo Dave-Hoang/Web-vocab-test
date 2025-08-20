@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ứng dụng Học Từ Vựng</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-graduation-cap"></i> Chưa biết đặt tên rì :)) </h1>
+            <div class="stats">
+                <div class="stat">
+                    <span class="stat-number" id="totalWords">0</span>
+                    <span class="stat-label">Tổng từ</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number" id="learnedWords">0</span>
+                    <span class="stat-label">Đã học</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-number" id="accuracy">0%</span>
+                    <span class="stat-label">Độ chính xác</span>
+                </div>
+            </div>
+        </header>
+
+        <nav class="nav-tabs">
+            <button class="tab-btn active" data-tab="learn">
+                <i class="fas fa-book"></i> Học từ mới
+            </button>
+            <button class="tab-btn" data-tab="practice">
+                <i class="fas fa-brain"></i> Luyện tập
+            </button>
+            <button class="tab-btn" data-tab="wordlist">
+                <i class="fas fa-list"></i> Danh sách từ
+            </button>
+            <button class="tab-btn" data-tab="add">
+                <i class="fas fa-plus"></i> Thêm từ
+            </button>
+            <button class="tab-btn" data-tab="ocr">
+                <i class="fas fa-camera"></i> Ảnh → Từ vựng
+            </button>
+        </nav>
+
+        <!-- Tab Học từ mới -->
+        <div class="tab-content active" id="learn">
+            <div class="flashcard-container">
+                <div class="flashcard" id="flashcard">
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front">
+                            <div class="word-display">
+                                <h2 id="currentWord">Nhấn "Bắt đầu học" để bắt đầu</h2>
+                                <div class="word-actions">
+                                    <button class="btn-icon" id="pronunciationBtn" title="Phát âm">
+                                        <i class="fas fa-volume-up"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flashcard-back">
+                            <div class="word-details">
+                                <div class="pronunciation" id="pronunciation"></div>
+                                <div class="part-of-speech" id="partOfSpeech"></div>
+                                <div class="meaning" id="meaning"></div>
+                                <div class="example" id="example"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="flashcard-controls">
+                    <button class="btn btn-secondary" id="flipCard">
+                        <i class="fas fa-sync-alt"></i> Lật thẻ
+                    </button>
+                    <button class="btn btn-primary" id="startLearning">
+                        <i class="fas fa-play"></i> Bắt đầu học
+                    </button>
+                    <button class="btn btn-success" id="knowWord" style="display: none;">
+                        <i class="fas fa-check"></i> Biết rồi
+                    </button>
+                    <button class="btn btn-warning" id="nextWord" style="display: none;">
+                        <i class="fas fa-arrow-right"></i> Từ tiếp theo
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Luyện tập -->
+        <div class="tab-content" id="practice">
+            <div class="practice-container">
+                <div class="practice-header">
+                    <h3>Chế độ luyện tập</h3>
+                    <div class="practice-modes">
+                        <button class="mode-btn active" data-mode="multiple-choice">Trắc nghiệm</button>
+                        <button class="mode-btn" data-mode="typing">Gõ từ</button>
+                    </div>
+                </div>
+                
+                <div class="practice-content">
+                    <!-- Multiple Choice Mode -->
+                    <div class="practice-mode active" id="multiple-choice">
+                        <div class="question-container">
+                            <div class="question" id="mcQuestion">Chọn nghĩa đúng của từ:</div>
+                            <div class="word-to-guess" id="mcWord"></div>
+                            <div class="options" id="mcOptions"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Typing Mode -->
+                    <div class="practice-mode" id="typing">
+                        <div class="question-container">
+                            <div class="question" id="typingQuestion">Nhập từ tiếng Anh tương ứng:</div>
+                            <div class="meaning-display" id="typingMeaning"></div>
+                            <input type="text" id="typingInput" placeholder="Nhập từ tiếng Anh...">
+                            <button class="btn btn-primary" id="checkAnswer">Kiểm tra</button>
+                        </div>
+                    </div>
+                    
+                    <div class="practice-controls">
+                        <button class="btn btn-primary" id="startPractice">Bắt đầu luyện tập</button>
+                        <div class="practice-stats" style="display: none;">
+                            <span>Câu <span id="currentQuestion">1</span>/<span id="totalQuestions">10</span></span>
+                            <span>Điểm: <span id="score">0</span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab Danh sách từ -->
+        <div class="tab-content" id="wordlist">
+            <div class="wordlist-container">
+                <div class="wordlist-header">
+                    <h3>Danh sách từ vựng</h3>
+                    <div class="wordlist-controls">
+                        <input type="text" id="searchWords" placeholder="Tìm kiếm từ...">
+                        <select id="filterStatus">
+                            <option value="all">Tất cả</option>
+                            <option value="learned">Đã học</option>
+                            <option value="unlearned">Chưa học</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Bulk Actions Controls -->
+                <div class="bulk-actions" id="bulkActions" style="display: none;">
+                    <div class="bulk-actions-info">
+                        <span id="selectedCount">0</span> từ được chọn
+                    </div>
+                    <div class="bulk-actions-buttons">
+                        <button class="btn btn-secondary btn-small" id="selectAllWords">
+                            <i class="fas fa-check-square"></i> Chọn tất cả
+                        </button>
+                        <button class="btn btn-secondary btn-small" id="deselectAllWords">
+                            <i class="fas fa-square"></i> Bỏ chọn tất cả
+                        </button>
+                        <button class="btn btn-danger" id="deleteSelectedWords">
+                            <i class="fas fa-trash"></i> Xóa từ đã chọn
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="word-grid" id="wordGrid"></div>
+            </div>
+        </div>
+
+        <!-- Tab Thêm từ -->
+        <div class="tab-content" id="add">
+            <div class="add-word-container">
+                <h3>Thêm từ vựng mới</h3>
+                <div class="form-help">
+                    <p><i class="fas fa-lightbulb"></i> <strong>Mẹo:</strong> Nhập từ tiếng Anh và nhấn <kbd>Enter</kbd> để tự động tra cứu phiên âm và nghĩa!</p>
+                </div>
+                <form class="add-word-form" id="addWordForm">
+                    <div class="form-group">
+                        <label for="newWord">Từ tiếng Anh *</label>
+                        <input type="text" id="newWord" required placeholder="Nhập từ tiếng Anh và nhấn Enter để tra cứu">
+                    </div>
+                    <div class="form-group">
+                        <label for="newPronunciation">Phiên âm</label>
+                        <input type="text" id="newPronunciation" placeholder="Sẽ tự động điền sau khi tra cứu">
+                    </div>
+                    <div class="form-group">
+                        <label for="newMeaning">Nghĩa tiếng Việt *</label>
+                        <input type="text" id="newMeaning" required placeholder="Sẽ tự động điền sau khi tra cứu">
+                    </div>
+                    <div class="form-group">
+                        <label for="newPartOfSpeech">Loại từ</label>
+                        <select id="newPartOfSpeech">
+                            <option value="">Chọn loại từ</option>
+                            <option value="noun">Danh từ (noun)</option>
+                            <option value="verb">Động từ (verb)</option>
+                            <option value="adjective">Tính từ (adjective)</option>
+                            <option value="adverb">Trạng từ (adverb)</option>
+                            <option value="pronoun">Đại từ (pronoun)</option>
+                            <option value="preposition">Giới từ (preposition)</option>
+                            <option value="conjunction">Liên từ (conjunction)</option>
+                            <option value="interjection">Thán từ (interjection)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="newExample">Ví dụ</label>
+                        <textarea id="newExample" placeholder="Sẽ tự động điền sau khi tra cứu"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Thêm từ
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tab OCR (Ảnh -> Từ vựng) -->
+        <div class="tab-content" id="ocr">
+            <div class="ocr-container">
+                <h3>Trích xuất từ vựng từ ảnh</h3>
+                <div class="ocr-upload-section">
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-content">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>Kéo thả ảnh vào đây hoặc click để chọn file</p>
+                            <p class="upload-hint">Hỗ trợ: JPG, PNG, GIF (tối đa 10MB)</p>
+                        </div>
+                        <input type="file" id="imageInput" accept="image/*" hidden>
+                    </div>
+                    
+                    <div class="image-preview" id="imagePreview" style="display: none;">
+                        <img id="previewImg" alt="Preview">
+                        <button class="btn btn-secondary" id="changeImage">
+                            <i class="fas fa-sync-alt"></i> Chọn ảnh khác
+                        </button>
+                    </div>
+                </div>
+
+                <div class="ocr-controls">
+                    <button class="btn btn-primary" id="processImage" disabled>
+                        <i class="fas fa-magic"></i> Trích xuất văn bản
+                    </button>
+                    <div class="processing-indicator" id="processingIndicator" style="display: none;">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <span>Đang xử lý ảnh...</span>
+                    </div>
+                </div>
+
+                <div class="extracted-text-section" id="extractedTextSection" style="display: none;">
+                    <h4>Văn bản được trích xuất:</h4>
+                    <div class="extracted-text" id="extractedText"></div>
+                    
+                    <div class="word-extraction-controls">
+                        <button class="btn btn-success" id="extractWords">
+                            <i class="fas fa-filter"></i> Lọc từ vựng tiếng Anh
+                        </button>
+                        <div class="extraction-options">
+                            <label>
+                                <input type="checkbox" id="includeCommonWords" checked>
+                                Bao gồm từ phổ biến
+                            </label>
+                            <label>
+                                <input type="checkbox" id="minimumLength" checked>
+                                Chỉ từ có ít nhất 3 ký tự
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="filtered-words-section" id="filteredWordsSection" style="display: none;">
+                    <h4>Từ vựng được tìm thấy:</h4>
+                    <div class="filtered-words-grid" id="filteredWordsGrid"></div>
+                    
+                    <div class="bulk-actions">
+                        <button class="btn btn-success" id="addSelectedWords">
+                            <i class="fas fa-check-double"></i> Thêm từ đã chọn
+                        </button>
+                        <button class="btn btn-secondary" id="selectAllWords">
+                            <i class="fas fa-check-square"></i> Chọn tất cả
+                        </button>
+                        <button class="btn btn-secondary" id="deselectAllWords">
+                            <i class="fas fa-square"></i> Bỏ chọn tất cả
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
